@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Vet and test
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Build static binaries
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          GOOS=linux  GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o dist/mcp-deadsimple-imap-linux-amd64 .
+          GOOS=linux  GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o dist/mcp-deadsimple-imap-linux-arm64 .
+          GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o dist/mcp-deadsimple-imap-darwin-arm64 .
+
+      - name: Publish rolling "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest dist/* \
+            --title "latest (${GITHUB_SHA::7})" \
+            --notes "Automated static build of \`${GITHUB_SHA}\` from main." \
+            --latest
