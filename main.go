@@ -1,8 +1,10 @@
 // mcp-deadsimple-imap: a dependency-free MCP server exposing IMAP email
-// access as tools, over MCP streamable HTTP on loopback only.
+// access as tools, over MCP streamable HTTP on loopback only, or over
+// stdio with -stdio.
 package main
 
 import (
+	"flag"
 	"log"
 	"net"
 	"net/http"
@@ -45,6 +47,15 @@ func checkCredentials() {
 }
 
 func main() {
+	stdio := flag.Bool("stdio", false, "serve MCP over stdin/stdout instead of HTTP")
+	flag.Parse()
+
+	if *stdio {
+		checkCredentials()
+		serveStdio()
+		return
+	}
+
 	host, _, err := net.SplitHostPort(listenAddr)
 	if err != nil {
 		log.Fatalf("invalid listen address %q: %v", listenAddr, err)

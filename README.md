@@ -18,7 +18,7 @@ $ MCP_MAIL_IMAP_ADDR="bob.com" MCP_MAIL_USER="bob@bob.com" MCP_MAIL_PASS="notbob
 ## Hook it up to Claude Code
 
 ```sh
-$ claude mcp add --transport http imap http://127.0.0.1:8765/mcp
+$ claude mcp add imap --env MCP_MAIL_IMAP_ADDR=bob.com --env MCP_MAIL_USER=bob@bob.com --env MCP_MAIL_PASS=notbob -- /path/to/mcp-deadsimple-imap -stdio
 ```
 
 ## Tools
@@ -34,7 +34,7 @@ Message bodies are decoded from MIME (multipart, base64, quoted-printable), with
 
 ## Notes & limitations
 
-- Stateless MCP [streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http) transport: plain JSON responses, no SSE streaming, no sessions — which is all Claude Code needs.
+- Stateless MCP [streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http) transport: plain JSON responses, no SSE streaming, no sessions — which is all Claude Code needs. A [stdio](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#stdio) transport is also available via `-stdio`.
 - Charset handling is best-effort without external dependencies: UTF-8, ASCII, ISO-8859-x and Windows-125x are decoded; exotic charsets pass through as-is.
 - IMAP search strings are sent as quoted strings; non-ASCII search terms depend on the server accepting 8-bit quoted strings (most do).
 
